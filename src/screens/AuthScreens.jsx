@@ -147,13 +147,19 @@ export function OwnerRegisterScreen({ onBack, onNext, lang }) {
 export function CustomerRegisterScreen({ onBack, onNext, lang }) {
   const t = useT(lang);
   const [step, setStep] = useState(1);
+  const [form, setForm] = useState({ name: '', mobile: '', email: '', address: '', company_college: '' });
+  const [gpsDetected, setGpsDetected] = useState(false);
+
+  const inp = (k) => ({ value: form[k], onChange: e => setForm({ ...form, [k]: e.target.value }) });
+
+  const isFormValid = Object.values(form).every(v => v.trim() !== '') && gpsDetected;
 
   if (step === 2) return (
     <div className="screen screen-enter">
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '20px 24px' }}>
         <button className="header-back" onClick={() => setStep(1)} style={{ marginBottom: 24, alignSelf: 'flex-start' }}>‹</button>
         <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: 24, fontWeight: 800, marginBottom: 6 }}>{t('otp_verify')}</h2>
-        <p style={{ fontSize: 14, color: 'var(--text-secondary)', marginBottom: 32 }}>{t('otp_sent')} <strong>+91 9845001234</strong></p>
+        <p style={{ fontSize: 14, color: 'var(--text-secondary)', marginBottom: 32 }}>{t('otp_sent')} <strong>+91 {form.mobile}</strong></p>
         <div className="otp-group">
           {[...Array(6)].map((_, i) => <input key={i} className="otp-input" type="text" maxLength={1} defaultValue={i < 4 ? '●' : ''} />)}
         </div>
@@ -174,27 +180,45 @@ export function CustomerRegisterScreen({ onBack, onNext, lang }) {
         <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 28 }}>Join as a Tiffin Customer</p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           {[
-            { label: t('name'), icon: '👤', type: 'text', val: 'Pratik Patil' },
-            { label: t('mobile'), icon: '📱', type: 'tel', val: '9845001234' },
-            { label: t('email'), icon: '✉️', type: 'email', val: 'pratik@example.com' },
-            { label: t('address'), icon: '🏠', type: 'text', val: 'Flat 4B, Shivaji Nagar, Pune' },
-            { label: t('company_college'), icon: '🏢', type: 'text', val: 'Infosys Pune' },
+            { label: t('name'), key: 'name', icon: '👤', type: 'text', placeholder: 'Enter full name' },
+            { label: t('mobile'), key: 'mobile', icon: '📱', type: 'tel', placeholder: 'Enter mobile number' },
+            { label: t('email'), key: 'email', icon: '✉️', type: 'email', placeholder: 'Enter email address' },
+            { label: 'Tiffin Delivery Address', key: 'address', icon: '🏠', type: 'text', placeholder: 'Where do you want your tiffin?' },
+            { label: t('company_college'), key: 'company_college', icon: '🏢', type: 'text', placeholder: 'Company or College name' },
           ].map(f => (
-            <div key={f.label} className="form-group">
+            <div key={f.key} className="form-group">
               <label className="form-label">{f.label}</label>
               <div className="form-input-icon">
                 <span className="input-icon">{f.icon}</span>
-                <input className="form-input" type={f.type} defaultValue={f.val} />
+                <input className="form-input" type={f.type} placeholder={f.placeholder} {...inp(f.key)} />
               </div>
             </div>
           ))}
-          <button className="btn btn-ghost btn-lg" style={{ border: '2px dashed var(--border)', borderRadius: 'var(--r-md)', marginTop: 4 }}>
-            📍 {t('gps_location')} — Tap to Detect
+          <button 
+            className="btn btn-ghost btn-lg" 
+            style={{ 
+              border: gpsDetected ? '2px solid var(--success)' : '2px dashed var(--border)', 
+              borderRadius: 'var(--r-md)', 
+              marginTop: 4,
+              color: gpsDetected ? 'var(--success)' : 'var(--text-primary)',
+              background: gpsDetected ? 'var(--success-bg)' : 'transparent',
+              transition: 'all 0.2s'
+            }}
+            onClick={() => setGpsDetected(true)}
+          >
+            📍 {gpsDetected ? 'GPS Location Detected ✓' : `${t('gps_location')} — Tap to Detect`}
           </button>
         </div>
       </div>
       <div style={{ padding: '16px 24px 32px' }}>
-        <button className="btn btn-secondary btn-lg" onClick={() => setStep(2)}>{t('get_otp')} →</button>
+        <button 
+          className="btn btn-secondary btn-lg" 
+          onClick={() => setStep(2)}
+          disabled={!isFormValid}
+          style={{ opacity: isFormValid ? 1 : 0.5, transition: 'all 0.2s' }}
+        >
+          {t('get_otp')} →
+        </button>
       </div>
     </div>
   );
